@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-bg text-ink transition-colors font-text md:w-[704px] lg:w-[936px] max-w-full mx-auto px-4">
+      <body className="min-h-full flex flex-col bg-bg text-ink transition-colors font-text md:w-176 lg:w-234 max-w-full mx-auto px-4">
         {children}
       </body>
     </html>

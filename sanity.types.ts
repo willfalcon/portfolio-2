@@ -227,6 +227,17 @@ export type AllSanitySchemaTypes =
   | Geopoint
   | Slug;
 
+// Source: components/experience.tsx
+// Variable: EXPERIENCE_QUERY
+// Query: *[_type == "experience"] {  _id,  company,  role,  startYear,  endYear}
+export type EXPERIENCE_QUERY_RESULT = Array<{
+  _id: string;
+  company: string | null;
+  role: string | null;
+  startYear: number | null;
+  endYear: number | null;
+}>;
+
 // Source: components/work/index.tsx
 // Variable: PROJECTS_QUERY
 // Query: *[_id == "homePage"][0].selectedWork[]-> {  _id,  lead,  link,  screenshotOrientation,  stack,  tint,  title,  year,  layers[] {    _key,    title,     shortTitle,    description,    "lqip": image.asset->metadata.lqip,    image {...},  },}
@@ -260,6 +271,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
+    '*[_type == "experience"] {\n  _id,\n  company,\n  role,\n  startYear,\n  endYear\n}': EXPERIENCE_QUERY_RESULT;
     '*[_id == "homePage"][0].selectedWork[]-> {\n  _id,\n  lead,\n  link,\n  screenshotOrientation,\n  stack,\n  tint,\n  title,\n  year,\n  layers[] {\n    _key,\n    title, \n    shortTitle,\n    description,\n    "lqip": image.asset->metadata.lqip,\n    image {...},\n  },\n}': PROJECTS_QUERY_RESULT;
   }
 }
