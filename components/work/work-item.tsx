@@ -8,12 +8,11 @@ import { indexPad } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { cx } from "class-variance-authority";
 import { useWorkMode, WorkMode } from "./mode-context";
+import type { Project } from "./index";
 
-interface WorkItemProps extends WorkItem {
+interface WorkItemProps extends Project {
   index: number;
-  tint: "green" | "rose" | "blue";
-  aspect?: "portrait" | "landscape";
-  eager?: boolean;
+  eager: boolean;
 }
 
 export function WorkItem({
@@ -25,11 +24,12 @@ export function WorkItem({
   layers,
   tint,
   index,
-  aspect = "landscape",
+  screenshotOrientation = "landscape",
   eager = false,
 }: WorkItemProps) {
-  const [activeLayer, setActiveLayer] = useState(layers[0].id);
-  const activeIndex = layers.findIndex((layer) => layer.id === activeLayer);
+  const [activeLayer, setActiveLayer] = useState(layers?.[0]?._key);
+  const activeIndex =
+    layers?.findIndex((layer) => layer._key === activeLayer) ?? 0;
   const { mode } = useWorkMode();
   const isStackMode = mode === WorkMode.Stack;
 
@@ -48,7 +48,7 @@ export function WorkItem({
           </h3>
         </div>
         <div className="flex-1 flex gap-2 md:justify-end">
-          {stack.map((tech, index) => (
+          {stack?.map((tech, index) => (
             <span
               key={tech}
               className="font-mono text-sm text-ink-muted whitespace-nowrap"
@@ -68,7 +68,7 @@ export function WorkItem({
         className={cx(
           "bg-surface rounded-3xl mb-4 overflow-hidden",
           // Wide cards leave empty space in a full-height stage on phones.
-          aspect === "portrait" ? "h-130" : "h-100 md:h-130",
+          screenshotOrientation === "portrait" ? "h-130" : "h-100 md:h-130",
         )}
       >
         <div
@@ -78,18 +78,18 @@ export function WorkItem({
               "rotate-x-55 -rotate-z-36 translate-x-[-3%] translate-y-[-4%]",
           )}
         >
-          {layers.map((layer, index) => {
-            const isActive = layer.id === activeLayer;
+          {layers?.map((layer, index) => {
+            const isActive = layer._key === activeLayer;
             return (
               <WorkLayer
-                key={layer.id}
+                key={layer._key}
                 {...layer}
                 index={index}
                 activeIndex={activeIndex}
                 active={isActive}
-                onClick={() => setActiveLayer(layer.id)}
-                aspect={aspect}
+                onClick={() => setActiveLayer(layer._key)}
                 eager={eager && index === 0}
+                aspect={screenshotOrientation ?? "landscape"}
               />
             );
           })}
@@ -98,18 +98,18 @@ export function WorkItem({
 
       <div className="md:flex gap-8 space-y-4 md:space-y-0">
         <LayerTabs
-          layers={layers}
-          activeLayer={activeLayer}
+          layers={layers || []}
+          activeLayer={activeLayer || ""}
           setActiveLayer={setActiveLayer}
           className="shrink-0 flex-3/5"
         />
         <div className="flex-2/5 space-y-3">
           <div className="grid">
-            {layers.map((layer) => {
-              const isActive = layer.id === activeLayer;
+            {layers?.map((layer) => {
+              const isActive = layer._key === activeLayer;
               return (
                 <p
-                  key={layer.id}
+                  key={layer._key}
                   aria-hidden={!isActive}
                   className={cx(
                     "col-start-1 row-start-1 text-ink-muted",
@@ -121,15 +121,17 @@ export function WorkItem({
               );
             })}
           </div>
-          <a
-            href={link}
-            className="flex items-center gap-2"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Visit the site
-            <ArrowRight className="size-4 text-(--tint)" />
-          </a>
+          {link && (
+            <a
+              href={link}
+              className="flex items-center gap-2"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit the site
+              <ArrowRight className="size-4 text-(--tint)" />
+            </a>
+          )}
         </div>
       </div>
     </div>

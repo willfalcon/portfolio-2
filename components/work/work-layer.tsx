@@ -6,8 +6,12 @@ import Image from "next/image";
 import { type WorkLayer } from "@/content/types";
 import { useWorkMode, WorkMode } from "./mode-context";
 import { indexPad } from "@/lib/utils";
+import type { Project } from "./index";
+import { urlFor } from "@/sanity/lib/image";
 
-interface WorkLayerProps extends WorkLayer {
+type Layer = NonNullable<Project["layers"]>[number];
+
+interface WorkLayerProps extends Layer {
   index: number;
   activeIndex: number;
   active: boolean;
@@ -101,7 +105,7 @@ function getStackPosition(
 
 export default function WorkLayer({
   image,
-  imageAlt,
+  lqip,
   title,
   index,
   activeIndex,
@@ -123,8 +127,8 @@ export default function WorkLayer({
         "transition-all",
         "absolute inset-0 border cursor-pointer pointer-events-auto",
         corners,
-        "left-(--left) top-(--top) w-(--w) [transform:var(--tf)]",
-        "md:left-(--md-left) md:top-(--md-top) md:w-(--md-w) md:[transform:var(--md-tf)]",
+        "left-(--left) top-(--top) w-(--w) transform-(--tf)",
+        "md:left-(--md-left) md:top-(--md-top) md:w-(--md-w) md:transform-(--md-tf)",
         portrait ? "aspect-9/19.5" : "aspect-16/10 md:aspect-auto md:h-57.5",
         active ? `border-(--tint)` : "border-surface",
       )}
@@ -135,19 +139,34 @@ export default function WorkLayer({
       }
       onClick={onClick}
     >
-      <Image
-        src={image}
-        alt={imageAlt}
-        className={cx("object-cover w-full h-full select-none", corners)}
-        draggable={false}
-        fill
-        sizes={
-          portrait
-            ? "(min-width: 1024px) 165px, (min-width: 768px) 125px, 40vw"
-            : "(min-width: 1024px) 420px, (min-width: 768px) 310px, 70vw"
-        }
-        loading={eager ? "eager" : undefined}
-      />
+      {image?.asset && (
+        <Image
+          src={urlFor(image).url()}
+          loader={({ width, quality }) =>
+            urlFor(image)
+              .width(width)
+              .quality(quality ?? 75)
+              .auto("format")
+              .fit("max")
+              .url()
+          }
+          placeholder={lqip ? "blur" : "empty"}
+          blurDataURL={lqip ?? undefined}
+          alt={image.alt || ""}
+          className={cx(
+            "object-cover object-top w-full h-full select-none",
+            corners,
+          )}
+          draggable={false}
+          fill
+          sizes={
+            portrait
+              ? "(min-width: 1024px) 165px, (min-width: 768px) 125px, 40vw"
+              : "(min-width: 1024px) 420px, (min-width: 768px) 310px, 70vw"
+          }
+          loading={eager ? "eager" : undefined}
+        />
+      )}
       <div
         className={cx(
           "absolute w-full bottom-0 left-0 bg-surface/90 flex items-center justify-between",
