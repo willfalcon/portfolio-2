@@ -191,7 +191,7 @@ export default function WorkLayer({
     <div
       className={cx(
         "transition-all",
-        "absolute inset-0 border cursor-pointer pointer-events-auto",
+        "absolute border cursor-pointer pointer-events-auto",
         corners,
         "left-(--left) top-(--top) w-(--w) transform-(--tf)",
         "md:left-(--md-left) md:top-(--md-top) md:w-(--md-w) md:transform-(--md-tf)",
