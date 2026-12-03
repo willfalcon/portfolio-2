@@ -4,6 +4,7 @@ import WorkModeToggle from "./mode-toggle";
 import { client } from "@/sanity/lib/client";
 import { defineQuery } from "next-sanity";
 import type { PROJECTS_QUERY_RESULT } from "@/sanity.types";
+import { cacheTag } from "next/cache";
 
 export type Project = NonNullable<NonNullable<PROJECTS_QUERY_RESULT>[number]>;
 
@@ -28,6 +29,8 @@ export const PROJECTS_QUERY =
 }`);
 export default async function Work() {
   "use cache";
+  cacheTag("homePage", "project");
+
   const projects = ((await client.fetch(PROJECTS_QUERY)) ?? []).filter(
     (p) => p !== null,
   );
