@@ -3,8 +3,8 @@ import { defineQuery } from "next-sanity";
 
 import { button } from "./button";
 import { cacheTag } from "next/cache";
-import { client } from "@/sanity/lib/client";
 import RichText from "./rich-text";
+import { sanityFetch, type DynamicFetchOptions } from "@/sanity/lib/live";
 
 const HERO_QUERY = defineQuery(`*[_id == "homePage" && _type == "homePage"][0]{
   title,
@@ -12,11 +12,11 @@ const HERO_QUERY = defineQuery(`*[_id == "homePage" && _type == "homePage"][0]{
   lead
 }`);
 
-export default async function Hero() {
+export default async function Hero(options: DynamicFetchOptions) {
   "use cache";
   cacheTag("homePage");
 
-  const hero = await client.fetch(HERO_QUERY);
+  const { data: hero } = await sanityFetch({ query: HERO_QUERY, ...options });
 
   return (
     <section className="py-12">

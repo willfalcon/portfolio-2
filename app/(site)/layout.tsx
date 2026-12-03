@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { VisualEditing } from "next-sanity/visual-editing";
+import { draftMode } from "next/headers";
 
 import "./globals.css";
 import { appearanceScript } from "@/components/appearance";
+import { SanityLive } from "@/sanity/lib/live";
+import { DisableDraftMode } from "@/components/disable-draft-mode";
 
 const geistSans = Geist({
   variable: "--font-text",
@@ -44,7 +48,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { isEnabled: isDraftMode } = await draftMode();
+
   return (
     // The inline script adds "light" or "dark" to <html> before React hydrates, so React is
     // told to accept that class rather than flag it as a mismatch.
@@ -58,6 +64,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-bg text-ink transition-colors font-text md:w-176 lg:w-234 max-w-full mx-auto px-4">
         {children}
+        <SanityLive includeDrafts={isDraftMode} />
+        {isDraftMode && (
+          <>
+            <VisualEditing />
+            <DisableDraftMode />
+          </>
+        )}
       </body>
     </html>
   );

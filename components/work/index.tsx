@@ -1,8 +1,8 @@
 import { WorkItem } from "./work-item";
 import { WorkModeContext } from "./mode-context";
 import WorkModeToggle from "./mode-toggle";
-import { client } from "@/sanity/lib/client";
-import { defineQuery } from "next-sanity";
+import { sanityFetch, type DynamicFetchOptions } from "@/sanity/lib/live";
+import { defineQuery, stegaClean } from "next-sanity";
 import type { PROJECTS_QUERY_RESULT } from "@/sanity.types";
 import { cacheTag } from "next/cache";
 
@@ -29,13 +29,12 @@ export const PROJECTS_QUERY =
     image,
   },
 }`);
-export default async function Work() {
+export default async function Work(options: DynamicFetchOptions) {
   "use cache";
   cacheTag("homePage", "project");
 
-  const projects = ((await client.fetch(PROJECTS_QUERY)) ?? []).filter(
-    (p) => p !== null,
-  );
+  const { data } = await sanityFetch({ query: PROJECTS_QUERY, ...options });
+  const projects = (data ?? []).filter((p) => p !== null);
 
   return (
     <WorkModeContext>
@@ -50,6 +49,9 @@ export default async function Work() {
           <WorkItem
             key={project._id}
             {...project}
+            // Stega-encoded strings break the "portrait" comparison and the tint CSS variable
+            screenshotOrientation={stegaClean(project.screenshotOrientation)}
+            tint={stegaClean(project.tint)}
             index={index}
             eager={index === 0}
           />

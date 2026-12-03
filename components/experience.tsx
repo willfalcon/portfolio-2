@@ -1,4 +1,4 @@
-import { client } from "@/sanity/lib/client";
+import { sanityFetch, type DynamicFetchOptions } from "@/sanity/lib/live";
 import { defineQuery } from "next-sanity";
 import { cacheTag } from "next/cache";
 
@@ -11,10 +11,13 @@ export const EXPERIENCE_QUERY =
   endYear
 }`);
 
-export default async function Experience() {
+export default async function Experience(options: DynamicFetchOptions) {
   "use cache";
   cacheTag("experience");
-  const experience = await client.fetch(EXPERIENCE_QUERY);
+  const { data: experience } = await sanityFetch({
+    query: EXPERIENCE_QUERY,
+    ...options,
+  });
 
   return (
     <section id="experience" className="py-16">
