@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import LayerTabs from "./layer-tabs";
-import WorkLayer from "./work-layer";
+import WorkLayer, { getStageVars } from "./work-layer";
 import { indexPad } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { cx } from "class-variance-authority";
@@ -30,10 +30,11 @@ export function WorkItem({
   const activeIndex = layers.findIndex((layer) => layer._key === activeLayer);
   const { mode } = useWorkMode();
   const isStackMode = mode === WorkMode.Stack;
+  const portrait = screenshotOrientation === "portrait";
 
   return (
     <div
-      className="pb-18 border-b border-line pt-16"
+      className="pb-18 border-b border-line pt-16 @container"
       style={{ "--tint": `var(--color-tint-${tint})` } as React.CSSProperties}
     >
       <div className="md:flex items-center gap-2 space-y-3">
@@ -65,9 +66,10 @@ export function WorkItem({
       <div
         className={cx(
           "bg-surface rounded-3xl mb-4 overflow-hidden",
-          // Wide cards leave empty space in a full-height stage on phones.
-          screenshotOrientation === "portrait" ? "h-130" : "h-100 md:h-130",
+          // Tall enough for whichever layout needs more room.
+          "h-(--stage-h) md:h-(--md-stage-h)",
         )}
+        style={getStageVars(layers, portrait)}
       >
         <div
           className={cx(

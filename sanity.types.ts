@@ -240,7 +240,7 @@ export type EXPERIENCE_QUERY_RESULT = Array<{
 
 // Source: components/work/index.tsx
 // Variable: PROJECTS_QUERY
-// Query: *[_id == "homePage"][0].selectedWork[]-> {  _id,  lead,  link,  screenshotOrientation,  stack,  tint,  title,  year,  layers[] {    _key,    title,     shortTitle,    description,    "lqip": image.asset->metadata.lqip,    image {...},  },}
+// Query: *[_id == "homePage"][0].selectedWork[]-> {  _id,  lead,  link,  screenshotOrientation,  stack,  tint,  title,  year,  layers[] {    _key,    title,     shortTitle,    description,    "lqip": image.asset->metadata.lqip,    "width": image.asset->metadata.dimensions.width,    "height": image.asset->metadata.dimensions.height,    image,  },}
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   lead: string;
@@ -256,6 +256,8 @@ export type PROJECTS_QUERY_RESULT = Array<{
     shortTitle: string;
     description: string;
     lqip: string | null;
+    width: number | null;
+    height: number | null;
     image: {
       asset?: SanityImageAssetReference;
       media?: unknown;
@@ -272,6 +274,6 @@ import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     '*[_type == "experience"] | order(startYear desc) {\n  _id,\n  company,\n  role,\n  startYear,\n  endYear\n}': EXPERIENCE_QUERY_RESULT;
-    '*[_id == "homePage"][0].selectedWork[]-> {\n  _id,\n  lead,\n  link,\n  screenshotOrientation,\n  stack,\n  tint,\n  title,\n  year,\n  layers[] {\n    _key,\n    title, \n    shortTitle,\n    description,\n    "lqip": image.asset->metadata.lqip,\n    image {...},\n  },\n}': PROJECTS_QUERY_RESULT;
+    '*[_id == "homePage"][0].selectedWork[]-> {\n  _id,\n  lead,\n  link,\n  screenshotOrientation,\n  stack,\n  tint,\n  title,\n  year,\n  layers[] {\n    _key,\n    title, \n    shortTitle,\n    description,\n    "lqip": image.asset->metadata.lqip,\n    "width": image.asset->metadata.dimensions.width,\n    "height": image.asset->metadata.dimensions.height,\n    image,\n  },\n}': PROJECTS_QUERY_RESULT;
   }
 }

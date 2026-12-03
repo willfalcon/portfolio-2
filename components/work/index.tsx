@@ -24,7 +24,9 @@ export const PROJECTS_QUERY =
     shortTitle,
     description,
     "lqip": image.asset->metadata.lqip,
-    image {...},
+    "width": image.asset->metadata.dimensions.width,
+    "height": image.asset->metadata.dimensions.height,
+    image,
   },
 }`);
 export default async function Work() {
