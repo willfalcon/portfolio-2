@@ -1,6 +1,7 @@
-import type { NextApiRequest, NextApiResponse } from "next";
+import { revalidateTag } from "next/cache";
+import { NextRequest } from "next/server";
 
-export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  // TODO: Implement revalidation logic
-  res.status(200).json({ message: "Revalidation endpoint" });
+export async function POST(req: NextRequest) {
+  revalidateTag("experience", "max");
+  return Response.json({ revalidated: true });
 }
