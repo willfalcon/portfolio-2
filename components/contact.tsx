@@ -2,7 +2,6 @@ import { defineQuery, stegaClean } from "next-sanity";
 import { cacheTag } from "next/cache";
 import { Download, ExternalLink, Mail } from "lucide-react";
 
-import { contact } from "@/content/contact";
 import { sanityFetch, type DynamicFetchOptions } from "@/sanity/lib/live";
 import { button } from "@/components/button";
 import CopyButton from "@/components/copy-button";
@@ -22,6 +21,7 @@ const CONTACT_QUERY =
   location,
   timeZone   
 }`);
+
 export default async function Contact(options: DynamicFetchOptions) {
   "use cache";
   cacheTag("homePage");
@@ -116,18 +116,6 @@ export default async function Contact(options: DynamicFetchOptions) {
             <LocalTime timeZone={stegaClean(contactData.timeZone)} />
           </div>
         )}
-        {/* {contact.map((item, index) => (
-          <div
-            key={index}
-            className="flex gap-4 first:border-t border-b border-line py-4 items-center"
-          >
-            <span className="font-mono text-sm text-ink-muted w-20 shrink-0">
-              {item.label}
-            </span>
-            <span className="truncate flex-1">{item.value}</span>
-            {item.button}
-          </div>
-        ))} */}
       </div>
     </section>
   );
