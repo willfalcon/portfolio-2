@@ -37,7 +37,7 @@ function HomeSections(options: DynamicFetchOptions) {
       <Hero {...options} />
       <Work {...options} />
       <Experience {...options} />
-      <Contact />
+      <Contact {...options} />
       <Footer />
     </>
   );
