@@ -72,7 +72,7 @@ export default async function Contact(options: DynamicFetchOptions) {
             </span>
             <div className="flex gap-2">
               <a
-                href={contactData.resume.asset?.url}
+                href={`${contactData.resume.asset?.url}?dl=`}
                 className={button({ intent: "secondary", size: "small" })}
               >
                 <Download className="size-4" />{" "}

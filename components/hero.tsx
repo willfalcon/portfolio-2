@@ -51,7 +51,7 @@ export default async function Hero(options: DynamicFetchOptions) {
         )}
         {hero?.resume?.asset?.url && (
           <a
-            href={hero.resume.asset.url}
+            href={`${hero.resume.asset.url}?dl=`}
             download
             className={button({ intent: "secondary" })}
           >
