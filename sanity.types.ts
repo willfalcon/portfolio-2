@@ -98,12 +98,34 @@ export type HomePage = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  title: string;
+  subtitle?: string;
+  lead?: BlockContent;
   selectedWork?: Array<
     {
       _key: string;
     } & ProjectReference
   >;
 };
+
+export type BlockContent = Array<{
+  children?: Array<{
+    marks?: Array<string>;
+    text?: string;
+    _type: "span";
+    _key: string;
+  }>;
+  style?: "normal";
+  listItem?: never;
+  markDefs?: Array<{
+    href?: string;
+    _type: "link";
+    _key: string;
+  }>;
+  level?: number;
+  _type: "block";
+  _key: string;
+}>;
 
 export type SanityImagePaletteSwatch = {
   _type: "sanity.imagePaletteSwatch";
@@ -217,6 +239,7 @@ export type AllSanitySchemaTypes =
   | SanityImageHotspot
   | ProjectReference
   | HomePage
+  | BlockContent
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -237,6 +260,15 @@ export type EXPERIENCE_QUERY_RESULT = Array<{
   startYear: number;
   endYear: number | null;
 }>;
+
+// Source: components/hero.tsx
+// Variable: HERO_QUERY
+// Query: *[_id == "homePage" && _type == "homePage"][0]{  title,  subtitle,  lead}
+export type HERO_QUERY_RESULT = {
+  title: string;
+  subtitle: string | null;
+  lead: BlockContent | null;
+} | null;
 
 // Source: components/work/index.tsx
 // Variable: PROJECTS_QUERY
@@ -274,6 +306,7 @@ import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     '*[_type == "experience"] | order(startYear desc) {\n  _id,\n  company,\n  role,\n  startYear,\n  endYear\n}': EXPERIENCE_QUERY_RESULT;
+    '*[_id == "homePage" && _type == "homePage"][0]{\n  title,\n  subtitle,\n  lead\n}': HERO_QUERY_RESULT;
     '*[_id == "homePage"][0].selectedWork[]-> {\n  _id,\n  lead,\n  link,\n  screenshotOrientation,\n  stack,\n  tint,\n  title,\n  year,\n  layers[] {\n    _key,\n    title, \n    shortTitle,\n    description,\n    "lqip": image.asset->metadata.lqip,\n    "width": image.asset->metadata.dimensions.width,\n    "height": image.asset->metadata.dimensions.height,\n    image,\n  },\n}': PROJECTS_QUERY_RESULT;
   }
 }
