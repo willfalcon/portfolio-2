@@ -1142,11 +1142,17 @@ export type EXPERIENCE_QUERY_RESULT = Array<{
 
 // Source: components/hero.tsx
 // Variable: HERO_QUERY
-// Query: *[_id == "homePage" && _type == "homePage"][0]{  title,  subtitle,  lead}
+// Query: *[_id == "homePage" && _type == "homePage"][0]{  title,  subtitle,  lead,  email,  resume {    asset-> {      url,    }  }}
 export type HERO_QUERY_RESULT = {
   title: string;
   subtitle: string | null;
   lead: BlockContent | null;
+  email: string | null;
+  resume: {
+    asset: {
+      url: string;
+    } | null;
+  } | null;
 } | null;
 
 // Source: components/work/index.tsx
@@ -1186,7 +1192,7 @@ declare module "@sanity/client" {
   interface SanityQueries {
     '*[_id == "homePage" && _type == "homePage"][0]{\n  email,\n  resume {\n    asset-> {\n      originalFilename,\n      url,\n      extension\n    }\n  },\n  links,\n  location,\n  timeZone   \n}': CONTACT_QUERY_RESULT;
     '*[_type == "experience"] | order(startYear desc) {\n  _id,\n  company,\n  role,\n  startYear,\n  endYear\n}': EXPERIENCE_QUERY_RESULT;
-    '*[_id == "homePage" && _type == "homePage"][0]{\n  title,\n  subtitle,\n  lead\n}': HERO_QUERY_RESULT;
+    '*[_id == "homePage" && _type == "homePage"][0]{\n  title,\n  subtitle,\n  lead,\n  email,\n  resume {\n    asset-> {\n      url,\n    }\n  }\n}': HERO_QUERY_RESULT;
     '*[_id == "homePage"][0].selectedWork[]-> {\n  _id,\n  lead,\n  link,\n  screenshotOrientation,\n  stack,\n  tint,\n  title,\n  year,\n  layers[] {\n    _key,\n    title, \n    shortTitle,\n    description,\n    "lqip": image.asset->metadata.lqip,\n    "width": image.asset->metadata.dimensions.width,\n    "height": image.asset->metadata.dimensions.height,\n    image,\n  },\n}': PROJECTS_QUERY_RESULT;
   }
 }

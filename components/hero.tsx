@@ -9,7 +9,13 @@ import { sanityFetch, type DynamicFetchOptions } from "@/sanity/lib/live";
 const HERO_QUERY = defineQuery(`*[_id == "homePage" && _type == "homePage"][0]{
   title,
   subtitle,
-  lead
+  lead,
+  email,
+  resume {
+    asset-> {
+      url,
+    }
+  }
 }`);
 
 export default async function Hero(options: DynamicFetchOptions) {
@@ -38,16 +44,20 @@ export default async function Hero(options: DynamicFetchOptions) {
       )}
 
       <div className="flex gap-4 mt-10">
-        <a href="mailto:willkhawks@gmail.com" className={button()}>
-          <Mail className="size-4" /> Email me
-        </a>
-        <a
-          href="/Will-Hawks-Resume.pdf"
-          download
-          className={button({ intent: "secondary" })}
-        >
-          <Download className="size-4" /> Resume
-        </a>
+        {hero?.email && (
+          <a href={`mailto:${hero.email}`} className={button()}>
+            <Mail className="size-4" /> Email me
+          </a>
+        )}
+        {hero?.resume?.asset?.url && (
+          <a
+            href={hero.resume.asset.url}
+            download
+            className={button({ intent: "secondary" })}
+          >
+            <Download className="size-4" /> Resume
+          </a>
+        )}
       </div>
     </section>
   );
