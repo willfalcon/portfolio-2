@@ -3,7 +3,6 @@
 import { useState } from "react";
 import LayerTabs from "./layer-tabs";
 import WorkLayer from "./work-layer";
-import type { WorkItem } from "@/content/types";
 import { indexPad } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { cx } from "class-variance-authority";
@@ -25,11 +24,10 @@ export function WorkItem({
   tint,
   index,
   screenshotOrientation = "landscape",
-  eager = false,
+  eager,
 }: WorkItemProps) {
-  const [activeLayer, setActiveLayer] = useState(layers?.[0]?._key);
-  const activeIndex =
-    layers?.findIndex((layer) => layer._key === activeLayer) ?? 0;
+  const [activeLayer, setActiveLayer] = useState(layers[0]._key);
+  const activeIndex = layers.findIndex((layer) => layer._key === activeLayer);
   const { mode } = useWorkMode();
   const isStackMode = mode === WorkMode.Stack;
 
@@ -78,7 +76,7 @@ export function WorkItem({
               "rotate-x-55 -rotate-z-36 translate-x-[-3%] translate-y-[-4%]",
           )}
         >
-          {layers?.map((layer, index) => {
+          {layers.map((layer, index) => {
             const isActive = layer._key === activeLayer;
             return (
               <WorkLayer
@@ -89,7 +87,7 @@ export function WorkItem({
                 active={isActive}
                 onClick={() => setActiveLayer(layer._key)}
                 eager={eager && index === 0}
-                aspect={screenshotOrientation ?? "landscape"}
+                aspect={screenshotOrientation}
               />
             );
           })}
@@ -98,8 +96,8 @@ export function WorkItem({
 
       <div className="md:flex gap-8 space-y-4 md:space-y-0">
         <LayerTabs
-          layers={layers || []}
-          activeLayer={activeLayer || ""}
+          layers={layers}
+          activeLayer={activeLayer}
           setActiveLayer={setActiveLayer}
           className="shrink-0 flex-3/5"
         />

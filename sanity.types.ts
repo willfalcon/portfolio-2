@@ -21,9 +21,9 @@ export type Experience = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  company?: string;
-  role?: string;
-  startYear?: number;
+  company: string;
+  role: string;
+  startYear: number;
   endYear?: number;
 };
 
@@ -36,15 +36,15 @@ export type SanityImageAssetReference = {
 
 export type ProjectLayer = {
   _type: "projectLayer";
-  title?: string;
-  shortTitle?: string;
-  description?: string;
-  image?: {
+  title: string;
+  shortTitle: string;
+  description: string;
+  image: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
-    alt?: string;
+    alt: string;
     _type: "image";
   };
 };
@@ -55,14 +55,14 @@ export type Project = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  lead?: string;
+  title: string;
+  lead: string;
   stack?: Array<string>;
-  year?: string;
-  link?: string;
-  tint?: "green" | "rose" | "blue";
-  screenshotOrientation?: "landscape" | "portrait";
-  layers?: Array<
+  year: string;
+  link: string;
+  tint: "green" | "rose" | "blue";
+  screenshotOrientation: "landscape" | "portrait";
+  layers: Array<
     {
       _key: string;
     } & ProjectLayer
@@ -71,18 +71,18 @@ export type Project = {
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
 };
 
 export type SanityImageHotspot = {
   _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type ProjectReference = {
@@ -126,9 +126,9 @@ export type SanityImagePalette = {
 
 export type SanityImageDimensions = {
   _type: "sanity.imageDimensions";
-  height?: number;
-  width?: number;
-  aspectRatio?: number;
+  height: number;
+  width: number;
+  aspectRatio: number;
 };
 
 export type SanityImageMetadata = {
@@ -154,14 +154,14 @@ export type SanityFileAsset = {
   title?: string;
   description?: string;
   altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
+  sha1hash: string;
+  extension: string;
+  mimeType: string;
+  size: number;
+  assetId: string;
   uploadId?: string;
-  path?: string;
-  url?: string;
+  path: string;
+  url: string;
   source?: SanityAssetSourceData;
 };
 
@@ -183,14 +183,14 @@ export type SanityImageAsset = {
   title?: string;
   description?: string;
   altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
+  sha1hash: string;
+  extension: string;
+  mimeType: string;
+  size: number;
+  assetId: string;
   uploadId?: string;
-  path?: string;
-  url?: string;
+  path: string;
+  url: string;
   metadata?: SanityImageMetadata;
   source?: SanityAssetSourceData;
 };
@@ -204,7 +204,7 @@ export type Geopoint = {
 
 export type Slug = {
   _type: "slug";
-  current?: string;
+  current: string;
   source?: string;
 };
 
@@ -229,12 +229,12 @@ export type AllSanitySchemaTypes =
 
 // Source: components/experience.tsx
 // Variable: EXPERIENCE_QUERY
-// Query: *[_type == "experience"] {  _id,  company,  role,  startYear,  endYear}
+// Query: *[_type == "experience"] | order(startYear desc) {  _id,  company,  role,  startYear,  endYear}
 export type EXPERIENCE_QUERY_RESULT = Array<{
   _id: string;
-  company: string | null;
-  role: string | null;
-  startYear: number | null;
+  company: string;
+  role: string;
+  startYear: number;
   endYear: number | null;
 }>;
 
@@ -243,35 +243,35 @@ export type EXPERIENCE_QUERY_RESULT = Array<{
 // Query: *[_id == "homePage"][0].selectedWork[]-> {  _id,  lead,  link,  screenshotOrientation,  stack,  tint,  title,  year,  layers[] {    _key,    title,     shortTitle,    description,    "lqip": image.asset->metadata.lqip,    image {...},  },}
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
-  lead: string | null;
-  link: string | null;
-  screenshotOrientation: "landscape" | "portrait" | null;
+  lead: string;
+  link: string;
+  screenshotOrientation: "landscape" | "portrait";
   stack: Array<string> | null;
-  tint: "blue" | "green" | "rose" | null;
-  title: string | null;
-  year: string | null;
+  tint: "blue" | "green" | "rose";
+  title: string;
+  year: string;
   layers: Array<{
     _key: string;
-    title: string | null;
-    shortTitle: string | null;
-    description: string | null;
+    title: string;
+    shortTitle: string;
+    description: string;
     lqip: string | null;
     image: {
       asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
-      alt?: string;
+      alt: string;
       _type: "image";
-    } | null;
-  }> | null;
+    };
+  }>;
 }> | null;
 
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '*[_type == "experience"] {\n  _id,\n  company,\n  role,\n  startYear,\n  endYear\n}': EXPERIENCE_QUERY_RESULT;
+    '*[_type == "experience"] | order(startYear desc) {\n  _id,\n  company,\n  role,\n  startYear,\n  endYear\n}': EXPERIENCE_QUERY_RESULT;
     '*[_id == "homePage"][0].selectedWork[]-> {\n  _id,\n  lead,\n  link,\n  screenshotOrientation,\n  stack,\n  tint,\n  title,\n  year,\n  layers[] {\n    _key,\n    title, \n    shortTitle,\n    description,\n    "lqip": image.asset->metadata.lqip,\n    image {...},\n  },\n}': PROJECTS_QUERY_RESULT;
   }
 }

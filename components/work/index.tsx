@@ -49,10 +49,6 @@ export default async function Work() {
             eager={index === 0}
           />
         ))}
-
-        {/* <WorkItem {...mdhs} index={0} tint="green" />
-        <WorkItem {...m2l} index={1} tint="rose" />
-        <WorkItem {...skwahdle} index={2} tint="blue" /> */}
       </section>
     </WorkModeContext>
   );

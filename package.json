@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "gen:schema": "sanity schema extract --enforce-required-fields",
+    "gen:types": "sanity typegen generate"
   },
   "dependencies": {
     "@sanity/image-url": "^2.2.0",

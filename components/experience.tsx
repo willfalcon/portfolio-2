@@ -1,8 +1,5 @@
 import { client } from "@/sanity/lib/client";
 import { defineQuery } from "next-sanity";
-import type { EXPERIENCE_QUERY_RESULT } from "@/sanity.types";
-
-type Experience = NonNullable<EXPERIENCE_QUERY_RESULT>[number];
 
 export const EXPERIENCE_QUERY =
   defineQuery(`*[_type == "experience"] | order(startYear desc) {
@@ -22,9 +19,9 @@ export default async function Experience() {
       <h2 className="font-mono text-sm text-ink-muted">Experience</h2>
       <hr className="my-4 border-line" />
       <ul>
-        {experience.map((exp: Experience, index: number) => (
+        {experience.map((exp) => (
           <li
-            key={index}
+            key={exp._id}
             className="md:flex items-center justify-between border-b border-line py-4"
           >
             <p className="text-lg">

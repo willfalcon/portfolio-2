@@ -3,7 +3,6 @@
 import { cx } from "class-variance-authority";
 import Image from "next/image";
 
-import { type WorkLayer } from "@/content/types";
 import { useWorkMode, WorkMode } from "./mode-context";
 import { indexPad } from "@/lib/utils";
 import type { Project } from "./index";
