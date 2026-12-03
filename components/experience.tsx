@@ -1,5 +1,6 @@
 import { client } from "@/sanity/lib/client";
 import { defineQuery } from "next-sanity";
+import { cacheTag } from "next/cache";
 
 export const EXPERIENCE_QUERY =
   defineQuery(`*[_type == "experience"] | order(startYear desc) {
@@ -12,6 +13,7 @@ export const EXPERIENCE_QUERY =
 
 export default async function Experience() {
   "use cache";
+  cacheTag("experience");
   const experience = await client.fetch(EXPERIENCE_QUERY);
 
   return (
