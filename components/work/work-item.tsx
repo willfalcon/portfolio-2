@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LayerTabs from "./layer-tabs";
 import WorkLayer, { getStageVars } from "./work-layer";
 import { indexPad } from "@/lib/utils";
@@ -27,10 +27,20 @@ export function WorkItem({
   eager,
 }: WorkItemProps) {
   const [activeLayer, setActiveLayer] = useState(layers[0]._key);
+  const [expanded, setExpanded] = useState(false);
   const activeIndex = layers.findIndex((layer) => layer._key === activeLayer);
   const { mode } = useWorkMode();
   const isStackMode = mode === WorkMode.Stack;
   const portrait = screenshotOrientation === "portrait";
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expanded]);
 
   return (
     <div
@@ -70,11 +80,16 @@ export function WorkItem({
           "h-(--stage-h) md:h-(--md-stage-h)",
         )}
         style={getStageVars(layers, portrait)}
+        // Clicking the empty stage around the modal closes it. The layer
+        // wrapper ignores pointer events, so those clicks land here.
+        onClick={(e) => e.target === e.currentTarget && setExpanded(false)}
       >
         <div
           className={cx(
             "relative h-full w-full perspective-[1800px] transform-3d transition-transform pointer-events-none",
+            // The modal lies flat, so the stage drops its tilt.
             isStackMode &&
+              !expanded &&
               "rotate-x-55 -rotate-z-36 translate-x-[-3%] translate-y-[-4%]",
           )}
         >
@@ -87,7 +102,12 @@ export function WorkItem({
                 index={index}
                 activeIndex={activeIndex}
                 active={isActive}
-                onClick={() => setActiveLayer(layer._key)}
+                expanded={expanded}
+                onClick={() =>
+                  isActive
+                    ? setExpanded(!expanded)
+                    : setActiveLayer(layer._key)
+                }
                 eager={eager && index === 0}
                 aspect={screenshotOrientation}
               />

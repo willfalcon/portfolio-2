@@ -1,7 +1,8 @@
 "use client";
 
 import { cx } from "class-variance-authority";
-import Image from "next/image";
+import Image, { type ImageLoader } from "next/image";
+import { useState } from "react";
 
 import { useWorkMode, WorkMode } from "./mode-context";
 import { indexPad } from "@/lib/utils";
@@ -14,6 +15,8 @@ interface WorkLayerProps extends Layer {
   index: number;
   activeIndex: number;
   active: boolean;
+  // The stage is showing its active layer as a modal.
+  expanded: boolean;
   onClick: () => void;
   aspect?: "portrait" | "landscape";
   eager?: boolean;
@@ -150,6 +153,24 @@ function getGridPosition(index: number, ratio: number, portrait: boolean) {
   return toVars({ left, top: rowTop(LANDSCAPE_W), width: `${LANDSCAPE_W}%` });
 }
 
+// The modal layer fills the stage, inset by the same padding as the grid, and
+// is limited by whichever of the stage's width or height runs out first. Same
+// transform functions as the stack so the change interpolates smoothly, with
+// a hair of depth to sit above the other layers.
+function getExpandedPosition(ratio: number) {
+  const r = ratio.toFixed(4);
+  const position = (stageH: string): Position => {
+    const w = `min(100% - ${PAD} * 2, (${stageH} - ${PAD} * 2) / ${r})`;
+    return {
+      left: `calc((100% - ${w}) / 2)`,
+      top: "50%",
+      width: w,
+      transform: "translateY(-50%) translateZ(1px) scale(1)",
+    };
+  };
+  return toVars(position("var(--stage-h)"), position("var(--md-stage-h)"));
+}
+
 function getStackPosition(
   index: number,
   activeIndex: number,
@@ -169,10 +190,57 @@ function getStackPosition(
   );
 }
 
+function sanityLoader(image: NonNullable<Layer["image"]>): ImageLoader {
+  return ({ width, quality }) =>
+    urlFor(image)
+      .width(width)
+      .quality(quality ?? 75)
+      .auto("format")
+      .fit("max")
+      .url();
+}
+
+// A modal-sized copy of the screenshot, laid over the card's own image and
+// faded in once it has loaded. Swapping the card image's sizes instead makes
+// it flash while the new source loads.
+function HiResImage({
+  image,
+  portrait,
+  className,
+}: {
+  image: NonNullable<Layer["image"]>;
+  portrait: boolean;
+  className: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <Image
+      src={urlFor(image).url()}
+      loader={sanityLoader(image)}
+      alt=""
+      aria-hidden
+      fill
+      className={cx(
+        "select-none object-cover transition-opacity",
+        loaded ? "opacity-100" : "opacity-0",
+        className,
+      )}
+      draggable={false}
+      sizes={
+        portrait
+          ? "(min-width: 768px) 320px, 60vw"
+          : "(min-width: 1024px) 850px, (min-width: 768px) 625px, calc(100vw - 80px)"
+      }
+      onLoad={() => setLoaded(true)}
+    />
+  );
+}
+
 export default function WorkLayer({
   index,
   activeIndex,
   active,
+  expanded,
   onClick,
   aspect = "landscape",
   eager = false,
@@ -183,38 +251,37 @@ export default function WorkLayer({
   const stack = mode === WorkMode.Stack;
   const portrait = aspect === "portrait";
   const ratio = layerRatio(layer, portrait);
+  const modal = expanded && active;
   // Small cards on phones drop the title and tighten padding and corners.
-  // Wide cards in stack mode are big enough to keep the full style.
-  const compact = portrait || !stack;
+  // Wide cards in stack mode and the modal are big enough for the full style.
+  const compact = (portrait || !stack) && !modal;
   const corners = compact ? "rounded-lg md:rounded-2xl" : "rounded-2xl";
   return (
     <div
       className={cx(
         "transition-all",
-        "absolute border cursor-pointer pointer-events-auto",
+        "absolute border",
         corners,
         "left-(--left) top-(--top) w-(--w) transform-(--tf)",
         "md:left-(--md-left) md:top-(--md-top) md:w-(--md-w) md:transform-(--md-tf)",
         active ? `border-(--tint)` : "border-surface",
+        expanded && !active
+          ? "opacity-0"
+          : "pointer-events-auto cursor-pointer",
       )}
       style={
-        stack
-          ? getStackPosition(index, activeIndex, portrait)
-          : getGridPosition(index, ratio, portrait)
+        modal
+          ? getExpandedPosition(ratio)
+          : stack
+            ? getStackPosition(index, activeIndex, portrait)
+            : getGridPosition(index, ratio, portrait)
       }
       onClick={onClick}
     >
       {image?.asset && (
         <Image
           src={urlFor(image).url()}
-          loader={({ width, quality }) =>
-            urlFor(image)
-              .width(width)
-              .quality(quality ?? 75)
-              .auto("format")
-              .fit("max")
-              .url()
-          }
+          loader={sanityLoader(image)}
           placeholder={lqip ? "blur" : "empty"}
           blurDataURL={lqip ?? undefined}
           alt={image.alt || ""}
@@ -229,6 +296,11 @@ export default function WorkLayer({
           }
           loading={eager ? "eager" : undefined}
         />
+      )}
+      {/* Loaded as soon as the layer is active, so it's usually ready
+          before the second click opens the modal. */}
+      {image?.asset && active && (
+        <HiResImage image={image} portrait={portrait} className={corners} />
       )}
       <div
         className={cx(
